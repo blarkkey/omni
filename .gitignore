@@ -1,0 +1,20 @@
+# Données locales et sessions
+cache/
+logs/
+config.json
+
+# Build
+build/
+dist/
+OMNI-Server.spec
+OMNI.exe
+OMNI-Server.exe
+
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Système
+Thumbs.db
+desktop.ini

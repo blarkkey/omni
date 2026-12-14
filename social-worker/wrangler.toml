@@ -1,0 +1,13 @@
+# Service social OMNI Ã¢â‚¬â€ Cloudflare Workers + D1
+name = "omni-social"
+main = "src/index.js"
+compatibility_date = "2026-12-08"
+workers_dev = true
+
+[vars]
+OMNI_SOCIAL_DEV_FAKE = "0"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "omni-social"
+database_id = "4034ba1e-b52b-426d-9601-0e5e04e60269"

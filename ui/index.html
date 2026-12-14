@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr" data-accent="violet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="omni-token" content="__OMNI_TOKEN__">
+  <meta name="omni-version" content="__OMNI_VERSION__">
+  <meta name="theme-color" content="#07080d">
+  <script src="theme.js"></script>
+  <title>OMNI — Lanceur de jeux et d'applications</title>
+  <link rel="icon" href="omni.png">
+  <link rel="preload" href="fonts/Outfit-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5"/><path d="M5.5 9.6V21h13V9.6"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7.2 8h9.6a5 5 0 0 1 4.8 6.4l-.7 2.8a2.65 2.65 0 0 1-4.5 1.2L14.2 16H9.8l-2.2 2.4a2.65 2.65 0 0 1-4.5-1.2l-.7-2.8A5 5 0 0 1 7.2 8Z"/><path d="M7.2 11.2v2.6M5.9 12.5h2.6"/><path d="M16.1 11.4h.01M18 13.2h.01"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.4 2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 16.92l-5.3 2.79 1.01-5.9-4.29-4.18 5.93-.86L12 3.4Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2.1"/><circle cx="8" cy="17" r="2.1"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.3 4.3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.6 4L21 14"/><path d="M21 20v-6h-6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4a1 1 0 0 0 1.52.85l10.2-6.7a1 1 0 0 0 0-1.7L9.52 4.45A1 1 0 0 0 8 5.3Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.4h6.9a2 2 0 0 1 2 2v8.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.5Z"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.6 5.2A10.7 10.7 0 0 1 12 5c5.5 0 9 7 9 7a17.8 17.8 0 0 1-2.4 3.4M6.3 6.3A17 17 0 0 0 3 12s3.5 7 9 7a9.7 9.7 0 0 0 4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.8h6V7M6.5 7l.8 12.2a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3.5 13.6 8 18 9.6 13.6 11.2 12 15.7 10.4 11.2 6 9.6 10.4 8 12 3.5Z"/><path d="M18.5 15.5 19.4 18l2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5Z"/><path d="M5.2 14.5 6 16.7l2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M14.2 4.2c2.2-1.1 4.5-1.3 5.6-1.2.1 1.1-.1 3.4-1.2 5.6-1.2 2.4-3.5 4.6-6.1 5.5l-2.8-2.8c.9-2.6 3.1-5 4.5-6.1Z"/><path d="m9.7 11.3-3.9.5-2.3 2.3 3.6.9"/><path d="m12.7 14.3-.5 3.9-2.3 2.3-.9-3.6"/><circle cx="15.4" cy="8.6" r="1.2"/><path d="M6.8 17.2c-1.2.4-2.1 1.3-2.5 2.5 1.2-.4 2.1-1.3 2.5-2.5Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21 20H3L12 3.5Z"/><path d="M12 9v5"/><path d="M12 17.3h.01"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l10-2v12"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="16.2" cy="15.5" r="2.8"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.7" cy="9.7" r="1.6"/><path d="m4.7 17.2 4.4-4.3 3.2 3.2 2.4-2.2 4.6 4.3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v11"/><path d="m7.5 10.5 4.5 4 4.5-4"/><path d="M4 19.5h16"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="m14 6 6 6-6 6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 20c.6-3.6 3.3-5.7 6.8-5.7s6.2 2.1 6.8 5.7"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.2" cy="8.2" r="3.2"/><path d="M3.2 20c.5-3.4 2.9-5.4 6-5.4s5.5 2 6 5.4"/><path d="M15.4 5.3a3.2 3.2 0 0 1 0 6.1"/><path d="M17.2 14.9c2.1.5 3.4 2.3 3.8 5.1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m9.2 14.8 5.6-5.6"/><path d="m7.6 17.4-1.3 1.3a3.6 3.6 0 0 1-5.1-5.1l3.3-3.3a3.6 3.6 0 0 1 5.1 0"/><path d="m16.4 6.6 1.3-1.3a3.6 3.6 0 0 1 5.1 5.1l-3.3 3.3a3.6 3.6 0 0 1-5.1 0"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M14.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5"/><path d="m9.5 8-4 4 4 4"/><path d="M5.5 12H16"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 20 6v5.3c0 4.6-3.2 7.8-8 9.5-4.8-1.7-8-4.9-8-9.5V6l8-2.8Z"/><path d="m8.6 12 2.3 2.3 4.5-4.6"/></symbol>
+  </svg>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="wallpaper" id="wallpaper">
+      <div class="wallpaper-layer" id="wallpaperA"></div>
+      <div class="wallpaper-layer" id="wallpaperB"></div>
+      <div class="wallpaper-shade"></div>
+    </div>
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+    <span class="grain"></span>
+  </div>
+
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="boot-halo"></div>
+    <div class="boot-logo"><img src="omni.png" alt=""></div>
+    <div class="boot-name">OMNI</div>
+    <div class="boot-sub" id="bootSub">Assemblage de ta bibliothèque…</div>
+    <div class="boot-bar"><span></span></div>
+  </div>
+
+  <div class="onboarding" id="onboarding" hidden>
+    <div class="onboarding-glow"></div>
+    <div class="onboarding-card">
+      <div class="onboarding-head">
+        <div class="onboarding-logo"><img src="omni.png" alt=""></div>
+        <div>
+          <div class="onboarding-brand">OMNI</div>
+          <div class="onboarding-tag">UNIVERSAL LAUNCHER</div>
+        </div>
+      </div>
+
+      <div class="onboarding-body">
+        <span class="onboarding-kicker">PREMIÈRE CONNEXION</span>
+        <h1>Ton OMNI commence<br><span>avec Discord.</span></h1>
+        <p>
+          OMNI a besoin de ton compte Discord pour te reconnaître, afficher la
+          communauté et retrouver tes amis. La connexion se fait sur la page
+          officielle Discord : OMNI ne voit jamais ton mot de passe.
+        </p>
+
+        <ul class="onboarding-points">
+          <li><span class="onboarding-ic">01</span><span><strong>Accès au lanceur</strong>après la connexion, une seule fois par PC.</span></li>
+          <li><span class="onboarding-ic">02</span><span><strong>Tes amis OMNI</strong>et leur jeu ou leur musique, en direct.</span></li>
+          <li><span class="onboarding-ic">03</span><span><strong>Ta session locale</strong>Crunchyroll, ADN, Spotify et YouTube restent connectés.</span></li>
+        </ul>
+
+        <button type="button" class="btn btn-primary onboarding-btn" id="onboardingLogin">
+          <svg class="ic"><use href="#i-link"/></svg>
+          <span>Se connecter avec Discord</span>
+        </button>
+        <div class="onboarding-status" id="onboardingStatus" role="status"></div>
+        <div class="onboarding-community" id="onboardingCommunity"></div>
+        <p class="onboarding-note">
+          En continuant, tu acceptes que ton profil public Discord (pseudo et avatar)
+          soit visible par les autres utilisateurs OMNI. Tu peux retirer un ami ou
+          supprimer tes données à tout moment.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell" id="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo"><img src="omni.png" alt=""></div>
+        <div class="brand-text">
+          <span class="brand-name">OMNI</span>
+          <span class="brand-sub">UNIVERSAL LAUNCHER</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="nav-item is-active" data-view="home" title="Accueil" aria-label="Accueil">
+          <svg class="ic"><use href="#i-home"/></svg>
+          <span class="nav-label">Accueil</span>
+        </button>
+        <button class="nav-item" data-view="games" title="Jeux" aria-label="Jeux">
+          <svg class="ic"><use href="#i-gamepad"/></svg>
+          <span class="nav-label">Jeux</span>
+          <span class="nav-count" id="countGames">0</span>
+        </button>
+        <button class="nav-item" data-view="apps" title="Applications" aria-label="Applications">
+          <svg class="ic"><use href="#i-grid"/></svg>
+          <span class="nav-label">Applications</span>
+          <span class="nav-count" id="countApps">0</span>
+        </button>
+        <button class="nav-item" data-view="web" title="Divertissement" aria-label="Divertissement">
+          <svg class="ic"><use href="#i-globe"/></svg>
+          <span class="nav-label">Divertissement</span>
+          <span class="nav-count" id="countWeb">0</span>
+        </button>
+        <button class="nav-item" data-view="accounts" title="Comptes" aria-label="Comptes">
+          <svg class="ic"><use href="#i-user"/></svg>
+          <span class="nav-label">Comptes</span>
+          <span class="nav-count" id="countAccounts">0</span>
+        </button>
+        <button class="nav-item" data-view="friends" title="Amis" aria-label="Amis">
+          <svg class="ic"><use href="#i-users"/></svg>
+          <span class="nav-label">Amis</span>
+          <span class="nav-count" id="countFriends">0</span>
+        </button>
+        <button class="nav-item" data-view="favorites" title="Favoris" aria-label="Favoris">
+          <svg class="ic"><use href="#i-star"/></svg>
+          <span class="nav-label">Favoris</span>
+          <span class="nav-count" id="countFavorites">0</span>
+        </button>
+      </nav>
+
+      <button type="button" class="community" id="communityCard" data-goto="friends" title="Voir la communauté OMNI">
+        <span class="community-main">
+          <span class="community-label">COMMUNAUTÉ</span>
+          <span class="community-value">
+            <span class="community-icon"><svg class="ic"><use href="#i-users"/></svg></span>
+            <strong id="communityUsers">—</strong>
+            <span>membres OMNI</span>
+          </span>
+        </span>
+        <span class="community-foot">
+          <span class="live-dot"></span>
+          <span id="communityOnline">Connexion au service…</span>
+        </span>
+      </button>
+
+      <div class="sources">
+        <div class="side-label">SOURCES</div>
+        <button class="source-row" data-source="steam" title="Voir les jeux Steam">
+          <span class="source-dot" style="--dot:#66c0f4"></span>
+          <span class="source-name">Steam</span>
+          <span class="source-count" id="sourceSteam">0</span>
+        </button>
+        <button class="source-row" data-source="epic" title="Voir les jeux Epic Games">
+          <span class="source-dot" style="--dot:#b9b6ff"></span>
+          <span class="source-name">Epic Games</span>
+          <span class="source-count" id="sourceEpic">0</span>
+        </button>
+        <button class="source-row" data-source="other" title="Voir les autres jeux">
+          <span class="source-dot" style="--dot:#f59e0b"></span>
+          <span class="source-name">Autres</span>
+          <span class="source-count" id="sourceOther">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="system-state"><span class="live-dot"></span><span>Système prêt</span></div>
+        <div class="sidebar-tools">
+          <button class="tool-btn" id="settingsBtn" title="Ouvrir les paramètres">
+            <svg class="ic"><use href="#i-settings"/></svg>
+            <span>Paramètres</span>
+          </button>
+          <button class="tool-btn tool-only" id="quitBtn" title="Fermer OMNI" aria-label="Fermer OMNI">
+            <svg class="ic"><use href="#i-power"/></svg>
+          </button>
+        </div>
+        <button class="profile" id="profileBtn" type="button" title="Ouvrir mes comptes" aria-label="Ouvrir mes comptes">
+          <div class="avatar" id="avatar">?</div>
+          <div class="profile-text">
+            <strong id="userName">Joueur</strong>
+            <small id="profileSub">Session locale</small>
+          </div>
+          <svg class="ic profile-arrow"><use href="#i-chevron-right"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-status"><span class="live-dot"></span><span>Bibliothèque locale</span></div>
+        <label class="search" for="searchInput">
+          <svg class="ic search-ic"><use href="#i-search"/></svg>
+          <input id="searchInput" type="search" placeholder="Rechercher un jeu, une app, un site…" autocomplete="off" spellcheck="false" aria-label="Rechercher">
+          <button type="button" class="search-clear" id="searchClear" aria-label="Effacer la recherche">
+            <svg class="ic"><use href="#i-x"/></svg>
+          </button>
+          <kbd class="search-kbd">Ctrl K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="icon-btn" id="refreshBtn" title="Rescanner la bibliothèque" aria-label="Rescanner la bibliothèque">
+            <svg class="ic"><use href="#i-refresh"/></svg>
+          </button>
+          <button class="btn btn-primary" id="addBtn" title="Ajouter un jeu ou une application" aria-label="Ajouter un jeu ou une application">
+            <svg class="ic"><use href="#i-plus"/></svg>
+            <span>Ajouter</span>
+          </button>
+          <div class="clock">
+            <span id="clock">--:--</span>
+            <small id="date"></small>
+          </div>
+        </div>
+      </header>
+
+      <div class="scroll" id="scroll">
+        <div id="pageHead"></div>
+        <section id="heroSection"></section>
+        <section id="quickSection"></section>
+        <section id="librarySection" class="block"></section>
+        <section id="appsSection" class="block"></section>
+        <section id="webSection" class="block"></section>
+        <div id="emptyState" class="empty" hidden></div>
+        <footer class="footer">
+          <span class="footer-brand">OMNI <span id="footerVersion">1.0</span></span>
+          <span class="footer-dot">·</span>
+          <span>Local, privé, à toi.</span>
+          <span class="footer-right"><span class="live-dot"></span>Tes jeux restent sur ton PC.</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <dialog id="addDialog" class="modal" aria-labelledby="addTitle">
+    <form class="modal-card add-card" id="addForm" method="dialog" novalidate>
+      <header class="modal-head">
+        <div>
+          <div class="eyebrow">NOUVEAU</div>
+          <h2 id="addTitle">Ajouter à OMNI</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Fermer">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <p class="modal-intro">Ajoute n'importe quel jeu ou logiciel installé, même s'il ne vient pas de Steam ou d'Epic Games.</p>
+      <div class="field">
+        <label for="addName">Nom</label>
+        <input id="addName" maxlength="70" placeholder="Ex. Minecraft" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="addPath">Fichier à lancer</label>
+        <div class="input-row">
+          <input id="addPath" required placeholder="C:\Jeux\MonJeu\jeu.exe" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn btn-glass" id="browseBtn">
+            <svg class="ic"><use href="#i-folder"/></svg>
+            <span>Parcourir</span>
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="addArgs">Arguments <span class="hint">facultatif</span></label>
+        <input id="addArgs" maxlength="600" placeholder="-windowed" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Type</label>
+        <div class="segmented" id="addType">
+          <button type="button" class="is-active" data-type="game">Jeu</button>
+          <button type="button" data-type="app">Application</button>
+        </div>
+      </div>
+      <footer class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button type="submit" class="btn btn-primary" id="addSubmit">
+          <svg class="ic"><use href="#i-plus"/></svg>
+          <span>Ajouter à OMNI</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal settings" aria-labelledby="settingsTitle">
+    <div class="modal-card settings-card">
+      <header class="modal-head">
+        <div>
+          <div class="eyebrow">RÉGLAGES</div>
+          <h2 id="settingsTitle">Paramètres</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Fermer">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <div class="settings-body">
+        <section class="setting-group">
+          <div class="setting-copy">
+            <h3>Apparence</h3>
+            <p>Une couleur qui te ressemble.</p>
+          </div>
+          <div class="accents" id="accentPicker" aria-label="Couleur d'accent">
+            <button class="accent" data-accent="violet" title="Violet" aria-label="Violet"><span></span></button>
+            <button class="accent" data-accent="azure" title="Azur" aria-label="Azur"><span></span></button>
+            <button class="accent" data-accent="rose" title="Rose" aria-label="Rose"><span></span></button>
+            <button class="accent" data-accent="lime" title="Lime" aria-label="Lime"><span></span></button>
+          </div>
+        </section>
+
+        <section class="setting-group column">
+          <div class="setting-copy">
+            <h3>Thème personnalisé</h3>
+            <p>Deux couleurs à toi, sauvegardées et réutilisables en un clic.</p>
+          </div>
+          <div class="theme-editor">
+            <div class="theme-preview" id="themePreview">
+              <span class="theme-preview-halo" aria-hidden="true"></span>
+              <span class="theme-preview-copy">
+                <strong id="themePreviewName">Ton thème</strong>
+                <small id="themePreviewColors">#8b5cf6 · #22d3ee</small>
+              </span>
+              <span class="theme-preview-pill">APERÇU</span>
+            </div>
+            <div class="theme-color-row">
+              <label class="theme-color-field" for="themeAccent">
+                <span>Couleur principale</span>
+                <input type="color" id="themeAccent" value="#8b5cf6">
+              </label>
+              <label class="theme-color-field" for="themeAccent2">
+                <span>Couleur secondaire</span>
+                <input type="color" id="themeAccent2" value="#22d3ee">
+              </label>
+              <button type="button" class="btn btn-glass theme-apply" id="themeApplyBtn">Appliquer</button>
+            </div>
+            <div class="theme-save-row">
+              <input type="text" id="themeName" maxlength="28" placeholder="Nom du thème (ex. Néon)" autocomplete="off" aria-label="Nom du thème">
+              <button type="button" class="btn btn-primary" id="themeSaveBtn">Enregistrer</button>
+            </div>
+            <div class="theme-list" id="themeList"></div>
+          </div>
+        </section>
+
+        <section class="setting-group column">
+          <div class="setting-copy">
+            <h3>Fond photo animé</h3>
+            <p>Tes photos en arrière-plan, avec un mouvement lent et un voile lisible.</p>
+          </div>
+          <div class="wall-editor">
+            <div class="wall-strip" id="wallpaperStrip"></div>
+            <div class="wall-toolbar">
+              <button class="setting-action wall-add" id="wallpaperAddBtn" type="button">
+                <span class="setting-icon"><svg class="ic"><use href="#i-image"/></svg></span>
+                <span class="setting-action-text"><strong>Ajouter des photos</strong><small>JPG, PNG, WEBP, GIF ou BMP · 50 Mo max par photo</small></span>
+                <svg class="ic setting-arrow"><use href="#i-plus"/></svg>
+              </button>
+              <span class="wall-count" id="wallpaperCount">Aucune photo</span>
+            </div>
+            <div class="wall-controls" id="wallpaperControls">
+              <label class="switch-row">
+                <span class="switch-copy"><strong>Afficher le fond</strong><small>Le voile garde l'interface parfaitement lisible.</small></span>
+                <input type="checkbox" id="wallpaperEnabled" class="switch">
+              </label>
+              <label class="switch-row">
+                <span class="switch-copy"><strong>Diaporama</strong><small>Fait défiler les photos automatiquement.</small></span>
+                <input type="checkbox" id="wallpaperSlideshow" class="switch">
+              </label>
+              <label class="switch-row">
+                <span class="switch-copy"><strong>Photo vivante</strong><small>Zoom et glissement lents, façon Ken Burns.</small></span>
+                <input type="checkbox" id="wallpaperMotion" class="switch">
+              </label>
+              <label class="range-row">
+                <span class="switch-copy"><strong>Voile sombre</strong><small>Renforce le contraste du texte.</small></span>
+                <input type="range" id="wallpaperDim" min="0" max="90" step="1" value="52">
+              </label>
+              <label class="range-row">
+                <span class="switch-copy"><strong>Rythme du diaporama</strong><small id="wallpaperIntervalLabel">Toutes les 16 secondes</small></span>
+                <input type="range" id="wallpaperInterval" min="6" max="60" step="1" value="16">
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="setting-group column">
+          <div class="setting-copy">
+            <h3>Comptes et connexions</h3>
+            <p>Discord, Crunchyroll, ADN, Spotify et YouTube au même endroit.</p>
+          </div>
+          <div class="setting-actions">
+            <button class="setting-action" type="button" data-goto="accounts">
+              <span class="setting-icon"><svg class="ic"><use href="#i-link"/></svg></span>
+              <span class="setting-action-text"><strong>Ouvrir mes comptes</strong><small>Connexion Discord, comptes liés et sessions locales</small></span>
+              <svg class="ic setting-arrow"><use href="#i-chevron-right"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="setting-group column">
+          <div class="setting-copy">
+            <h3>Bibliothèque</h3>
+            <p>Détecte les nouveaux jeux et garde l'application à portée de main.</p>
+          </div>
+          <div class="setting-actions">
+            <button class="setting-action" id="rescanBtn">
+              <span class="setting-icon"><svg class="ic"><use href="#i-refresh"/></svg></span>
+              <span class="setting-action-text"><strong>Rescanner la bibliothèque</strong><small>Steam, Epic Games, Riot, Roblox et applications</small></span>
+              <svg class="ic setting-arrow"><use href="#i-chevron-right"/></svg>
+            </button>
+            <button class="setting-action" id="shortcutBtn">
+              <span class="setting-icon"><svg class="ic"><use href="#i-external"/></svg></span>
+              <span class="setting-action-text"><strong>Créer un raccourci sur le Bureau</strong><small>Pour lancer OMNI en un double-clic</small></span>
+              <svg class="ic setting-arrow"><use href="#i-chevron-right"/></svg>
+            </button>
+            <button class="setting-action" id="folderBtn">
+              <span class="setting-icon"><svg class="ic"><use href="#i-folder"/></svg></span>
+              <span class="setting-action-text"><strong>Ouvrir le dossier OMNI</strong><small>Configuration, icônes et journal</small></span>
+              <svg class="ic setting-arrow"><use href="#i-chevron-right"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="setting-group column" id="customGroup">
+          <div class="setting-copy">
+            <h3>Mes ajouts</h3>
+            <p>Les jeux et applications que tu as ajoutés à la main.</p>
+          </div>
+          <div class="mini-list" id="customList"></div>
+        </section>
+
+        <section class="setting-group column" id="hiddenGroup">
+          <div class="setting-copy">
+            <h3>Éléments masqués</h3>
+            <p>Ils sont rangés ici, sans disparaître de ton PC.</p>
+          </div>
+          <div class="mini-list" id="hiddenList"></div>
+        </section>
+      </div>
+      <footer class="settings-foot">
+        <span>OMNI <span id="settingsVersion">1.0</span> · serveur local sécurisé</span>
+        <button class="btn btn-danger" id="quitBtn2">
+          <svg class="ic"><use href="#i-power"/></svg>
+          <span>Fermer OMNI</span>
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

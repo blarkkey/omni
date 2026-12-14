@@ -1,0 +1,14 @@
+services:
+  social:
+    build: .
+    restart: unless-stopped
+    environment:
+      OMNI_SOCIAL_DB: /data/omni-social.db
+      OMNI_SOCIAL_PROXY: "1"
+    volumes:
+      - omni-social-data:/data
+    ports:
+      - "127.0.0.1:7440:7440"
+
+volumes:
+  omni-social-data:

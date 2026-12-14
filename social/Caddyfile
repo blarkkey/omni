@@ -1,0 +1,6 @@
+# Caddy : HTTPS automatique pour le service social OMNI.
+# Remplace social.exemple.fr par ton domaine, puis : caddy run
+social.exemple.fr {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:7440
+}
