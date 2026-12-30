@@ -2,7 +2,7 @@
 ; Construire avec : .\tools\build_installer.ps1
 
 #define MyAppName "OMNI"
-#define MyAppVersion "1.5.0"
+#define MyAppVersion "1.5.1"
 #define MyAppPublisher "OMNI"
 #define MyAppExeName "OMNI.exe"
 #define MyAppId "{{8E2C0B0A-6C1D-4C7B-9F6A-3A2F6A1D9B21}"
@@ -32,11 +32,11 @@ UsePreviousAppDir=yes
 CloseApplications=yes
 RestartApplications=no
 AppMutex=OMNI.Launcher.SingleInstance
-VersionInfoVersion=1.5.0.0
+VersionInfoVersion=1.5.1.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription=Installation de {#MyAppName}
 VersionInfoProductName={#MyAppName}
-VersionInfoProductVersion=1.5.0.0
+VersionInfoProductVersion=1.5.1.0
 
 [Languages]
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"

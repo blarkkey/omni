@@ -16,7 +16,7 @@ voir la section **Communauté OMNI**.
 
 ## Installation
 
-1. Télécharge **`OMNI-Setup-1.5.0.exe`** depuis la page Releases du projet.
+1. Télécharge **`OMNI-Setup-1.5.1.exe`** depuis la page Releases du projet.
 2. Double-clique sur le fichier.
 3. Suis l'assistant. OMNI s'installe dans
    `%LOCALAPPDATA%\Programs\OMNI`, sans droits administrateur.
@@ -40,8 +40,8 @@ Prérequis :
 ## Fonctionnalités
 
 - **Détection automatique** des jeux et applications installés : bibliothèques
-  Steam, manifestes Epic Games, Riot Games, Roblox / Bloxstrap, EA app, Spotify,
-  Apple Music et Google Chrome.
+  Steam, nouveau lanceur Epic Games (eglv2) et anciens manifestes Epic Games,
+  Riot Games, Roblox / Bloxstrap, EA app, Spotify, Apple Music et Google Chrome.
 - **Bibliothèque de jeux** avec jaquettes Steam, recherche instantanée,
   filtres par source, favoris et masquage.
 - **Applications** : Steam, Epic Games, Riot Client, EA app, Spotify,
@@ -267,7 +267,7 @@ Prérequis :
 ```powershell
 .\tools\build_native.ps1     # produit OMNI.exe
 .\tools\build_server.ps1     # produit OMNI-Server.exe
-.\tools\build_installer.ps1  # produit dist\installer\OMNI-Setup-1.5.0.exe
+.\tools\build_installer.ps1  # produit dist\installer\OMNI-Setup-1.5.1.exe
 ```
 
 Le service social se déploie séparément depuis `social-worker/` (Cloudflare
@@ -288,8 +288,8 @@ python app.py --debug
 
 1. Crée un dépôt et pousse les sources. Le fichier `.gitignore` exclut déjà
    `cache/`, `logs/`, `config.json`, `build/` et `dist/`.
-2. Crée une Release avec le tag `v1.5.0`.
-3. Ajoute l'installateur `dist\installer\OMNI-Setup-1.5.0.exe` comme pièce
+2. Crée une Release avec le tag `v1.5.1`.
+3. Ajoute l'installateur `dist\installer\OMNI-Setup-1.5.1.exe` comme pièce
    jointe.
 4. Ajoute `dist\installer\SHA256SUMS.txt` pour que les utilisateurs puissent
    vérifier le fichier, ainsi que `dist\installer\DISCORD.md`.

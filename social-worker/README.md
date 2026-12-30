@@ -36,7 +36,7 @@ Le script :
    `https://omni-social.ton-sous-domaine.workers.dev`.
 
 **Copie cette adresse** : elle doit être inscrite dans `SOCIAL_DEFAULT_URL`
-(`app.py`) avant de construire l'installateur 1.5.0. Elle peut aussi être
+(`app.py`) avant de construire l'installateur 1.5.1. Elle peut aussi être
 renseignée dans OMNI, page **Amis → Configurer le service**, sans reconstruire
 l'application.
 

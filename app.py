@@ -39,7 +39,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 APP_NAME = "OMNI"
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 if IS_FROZEN:
     BASE_DIR = Path(sys.executable).resolve().parent
@@ -2006,16 +2006,218 @@ def detect_steam() -> tuple[list[dict], Path | None]:
     return games, steam_exe
 
 
-def detect_epic() -> tuple[list[dict], Path | None]:
+EPIC_FALLBACK_NAMES = {
+    "fortnite": "Fortnite",
+    "fn": "Fortnite",
+    "sugar": "Rocket League",
+    "rocketleague": "Rocket League",
+}
+
+EPIC_IGNORED_NAMES = ("contenu de", "content pack", "unreal engine")
+
+
+def _epic_protocol_executable(command: str | None) -> Path | None:
+    if not command:
+        return None
+    command = command.strip()
+    if command.startswith('"'):
+        end = command.find('"', 1)
+        raw = command[1:end] if end > 1 else command.strip('"')
+    else:
+        raw = command.split(" ", 1)[0]
+    raw = os.path.expandvars(raw.strip())
+    if not raw:
+        return None
+    path = Path(raw)
+    try:
+        return path if path.is_file() else None
+    except OSError:
+        return None
+
+
+def detect_epic_launcher() -> Path | None:
     launcher = find_first_file(
         [
+            env_path("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))
+            / "Epic Games"
+            / "Launcher"
+            / "EpicGamesLauncher.exe",
             Path(r"C:\Program Files (x86)\Epic Games\Launcher\Portal\Binaries\Win32\EpicGamesLauncher.exe"),
             Path(r"C:\Program Files\Epic Games\Launcher\Portal\Binaries\Win32\EpicGamesLauncher.exe"),
         ]
     )
-    manifest_dir = env_path("PROGRAMDATA", r"C:\ProgramData") / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests"
+    if launcher:
+        return launcher
+    if not IS_WINDOWS:
+        return None
+    import winreg
+
+    for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        for key in (
+            r"Software\Classes\com.epicgames.launcher\shell\open\command",
+            r"Software\WOW6432Node\Classes\com.epicgames.launcher\shell\open\command",
+        ):
+            launcher = _epic_protocol_executable(read_registry(root, key, ""))
+            if launcher:
+                return launcher
+    return None
+
+
+def _epic_library_titles(egl_root: Path) -> dict[str, str]:
+    titles: dict[str, str] = {}
+    account_root = egl_root / "cache" / "prod" / "account"
+    if not account_root.is_dir():
+        return titles
+    try:
+        cache_files = sorted(account_root.glob("*/library-cache.json"))
+    except OSError:
+        cache_files = []
+    for cache_file in cache_files:
+        try:
+            data = json.loads(cache_file.read_text(encoding="utf-8-sig", errors="replace"))
+        except Exception:
+            continue
+        items = data.get("items") if isinstance(data, dict) else None
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            relationship = str(item.get("relationshipId") or "").strip().casefold()
+            title = clean_name(str(item.get("title") or ""))
+            if relationship and title:
+                titles.setdefault(relationship, title)
+    return titles
+
+
+def _epic_modern_installations(egl_root: Path) -> list[dict]:
+    database = egl_root / "installations.jsonl"
+    try:
+        lines = database.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    except OSError:
+        return []
+    latest_complete: dict[str, dict] = {}
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            entry = json.loads(line)
+        except Exception:
+            continue
+        if not isinstance(entry, dict) or not entry.get("complete"):
+            continue
+        installation_id = str(entry.get("installationId") or "").strip().casefold()
+        key = installation_id or "|".join(
+            str(entry.get(field) or "").strip().casefold()
+            for field in ("namespace", "itemId", "artifactId", "dir")
+        )
+        if key:
+            latest_complete[key] = entry
+    return list(latest_complete.values())
+
+
+def _epic_fallback_name(artifact_id: str, folder: Path) -> str:
+    artifact_key = artifact_id.strip().casefold()
+    folder_key = folder.name.strip().casefold()
+    if artifact_key in EPIC_FALLBACK_NAMES:
+        return EPIC_FALLBACK_NAMES[artifact_key]
+    if folder_key in EPIC_FALLBACK_NAMES:
+        return EPIC_FALLBACK_NAMES[folder_key]
+    if artifact_key and not re.fullmatch(r"[0-9a-f]{16,}", artifact_key):
+        return clean_name(re.sub(r"[_-]+", " ", artifact_id))
+    return clean_name(re.sub(r"[_-]+", " ", folder.name)) or "Jeu Epic Games"
+
+
+def detect_epic() -> tuple[list[dict], Path | None]:
+    launcher = detect_epic_launcher()
     games: list[dict] = []
-    seen: set[str] = set()
+    seen_folders: set[str] = set()
+    seen_ids: set[str] = set()
+
+    def add_game(
+        name: str,
+        folder: Path,
+        executable: str,
+        namespace: str,
+        item_id: str,
+        app_name: str,
+    ) -> bool:
+        name = clean_name(name)
+        executable = executable.strip()
+        namespace = namespace.strip()
+        item_id = item_id.strip()
+        app_name = app_name.strip()
+        if not name or not executable or not namespace or not item_id or not app_name:
+            return False
+        lower = name.lower()
+        if any(word in lower for word in EPIC_IGNORED_NAMES):
+            return False
+        try:
+            if not folder.is_dir():
+                return False
+        except OSError:
+            return False
+        folder_key = os.path.normcase(os.path.normpath(str(folder)))
+        if folder_key in seen_folders:
+            return False
+        slug_source = name if re.fullmatch(r"[0-9a-fA-F]{16,}", app_name) else app_name
+        slug = re.sub(r"[^a-z0-9]+", "", slug_source.lower()) or f"item_{uuid.uuid4().hex[:8]}"
+        app_id = "epic_" + slug
+        if app_id in seen_ids:
+            return False
+        exe_path = folder / executable.replace("/", "\\")
+        try:
+            icon_source = exe_path if exe_path.is_file() else None
+        except OSError:
+            icon_source = None
+        uri = (
+            "com.epicgames.launcher://apps/"
+            + urllib.parse.quote(f"{namespace}:{item_id}:{app_name}", safe="")
+            + "?action=launch&silent=true"
+        )
+        seen_folders.add(folder_key)
+        seen_ids.add(app_id)
+        games.append(
+            {
+                "id": app_id,
+                "name": name,
+                "category": "game",
+                "source": "Epic Games",
+                "sub": "Epic Games",
+                "steam_id": None,
+                "size": 0,
+                "color": app_color(name),
+                "_folder": str(folder),
+                "_icon_source": str(icon_source) if icon_source else None,
+                "_launch": {"type": "uri", "value": uri},
+                "_custom": False,
+                "added": 0,
+            }
+        )
+        return True
+
+    modern_count = 0
+    local_app_data = env_path("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))
+    egl_root = local_app_data / "com.epicgames.eglv2"
+    if egl_root.is_dir():
+        titles = _epic_library_titles(egl_root)
+        for entry in _epic_modern_installations(egl_root):
+            dir_raw = str(entry.get("dir") or "").strip()
+            namespace = str(entry.get("namespace") or "").strip()
+            item_id = str(entry.get("itemId") or "").strip()
+            app_name = str(entry.get("artifactId") or "").strip()
+            executable = str(entry.get("launchExecutable") or "").strip()
+            if not dir_raw or not app_name:
+                continue
+            folder = Path(dir_raw)
+            relationship = f"{namespace}:{item_id}:{app_name}".casefold()
+            name = titles.get(relationship) or _epic_fallback_name(app_name, folder)
+            if add_game(name, folder, executable, namespace, item_id, app_name):
+                modern_count += 1
+
+    legacy_count = 0
+    manifest_dir = env_path("PROGRAMDATA", r"C:\ProgramData") / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests"
     if manifest_dir.is_dir():
         for manifest in manifest_dir.glob("*.item"):
             try:
@@ -2026,47 +2228,22 @@ def detect_epic() -> tuple[list[dict], Path | None]:
                 continue
             executable = str(data.get("LaunchExecutable") or "").strip()
             install_location = str(data.get("InstallLocation") or "").strip()
-            name = clean_name(str(data.get("DisplayName") or ""))
+            name = str(data.get("DisplayName") or "")
             namespace = str(data.get("CatalogNamespace") or "").strip()
             item_id = str(data.get("CatalogItemId") or "").strip()
             app_name = str(data.get("AppName") or "").strip()
-            if not executable or not install_location or not name or not namespace or not item_id or not app_name:
+            if not install_location:
                 continue
-            lower = name.lower()
-            if any(word in lower for word in ("contenu de", "content pack", "unreal engine")):
-                continue
-            folder = Path(install_location)
-            key = str(folder).casefold()
-            if key in seen or not folder.is_dir():
-                continue
-            seen.add(key)
-            exe_path = folder / executable.replace("/", "\\")
-            icon_source = exe_path if exe_path.is_file() else None
-            uri = (
-                "com.epicgames.launcher://apps/"
-                + urllib.parse.quote(f"{namespace}:{item_id}:{app_name}", safe="")
-                + "?action=launch&silent=true"
-            )
-            games.append(
-                {
-                    "id": "epic_"
-                    + (re.sub(r"[^a-z0-9]+", "", app_name.lower()) or f"item_{uuid.uuid4().hex[:8]}"),
-                    "name": name,
-                    "category": "game",
-                    "source": "Epic Games",
-                    "sub": "Epic Games",
-                    "steam_id": None,
-                    "size": 0,
-                    "color": app_color(name),
-                    "_folder": str(folder),
-                    "_icon_source": str(icon_source) if icon_source else None,
-                    "_launch": {"type": "uri", "value": uri},
-                    "_custom": False,
-                    "added": 0,
-                }
-            )
+            if add_game(name, Path(install_location), executable, namespace, item_id, app_name):
+                legacy_count += 1
+
     games.sort(key=lambda item: item["name"].casefold())
-    log.info("Epic : %d jeu(x) détecté(s)", len(games))
+    log.info(
+        "Epic : %d jeu(x) détecté(s) (nouveau lanceur : %d, manifestes classiques : %d)",
+        len(games),
+        modern_count,
+        legacy_count,
+    )
     return games, launcher
 
 
